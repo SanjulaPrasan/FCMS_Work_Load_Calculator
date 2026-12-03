@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCMS Academic Workload Calculator — University of Kelaniya</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='bold' font-size='22'%3EFC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar: Staff Profile & Session JSON -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">FCMS</div>
+        <div>
+          <div class="brand-title">University of Kelaniya</div>
+          <div class="brand-sub">Academic Accountability Framework</div>
+        </div>
+      </div>
+
+      <section class="sidebar-section">
+        <h2 class="sidebar-heading">Staff Profile</h2>
+        <div class="field">
+          <label for="profile-department">Department Name</label>
+          <input id="profile-department" type="text" value="Finance" placeholder="e.g., Finance" />
+          <span class="field-hint">Writes to A1 header in Excel.</span>
+        </div>
+
+        <div class="field">
+          <label for="profile-name">Name of the Lecturer</label>
+          <input id="profile-name" type="text" placeholder="e.g., Dr. A. B. Perera" />
+        </div>
+
+        <div class="field">
+          <label for="profile-post">Academic Career Level (Post)</label>
+          <select id="profile-post"></select>
+        </div>
+
+        <div class="field">
+          <label for="profile-year">Academic Year</label>
+          <input id="profile-year" type="text" placeholder="2026" />
+        </div>
+
+        <div class="norm-card" id="norm-summary-card"></div>
+      </section>
+
+      <section class="sidebar-section">
+        <h2 class="sidebar-heading">Save / Load Session</h2>
+        <div class="stack-sm">
+          <button id="btn-save-json" type="button" class="btn btn-secondary btn-full">
+            Save Session (JSON)
+          </button>
+          <label class="btn btn-outline btn-full file-btn" for="input-load-json">
+            Load Session (JSON)
+            <input id="input-load-json" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button id="btn-clear-all" type="button" class="btn btn-ghost-danger btn-full">
+            Clear All Entries
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header & Primary Export -->
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">FCMS Academic Workload Calculator</h1>
+          <p class="page-subtitle">
+            FCMS Academic Accountability Framework (Draft 01 PDF) &bull; Standalone client-side Excel exporter with live formulas.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-export-xlsx" type="button" class="btn btn-primary btn-lg">
+            Generate &amp; Download Excel
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Compliance Metrics Banner -->
+      <section class="metrics-grid" id="metrics-grid" aria-label="Live Workload Metrics"></section>
+
+      <!-- Scroll Target Directly Above Task Form -->
+      <div id="task-form-anchor"></div>
+
+      <!-- Add / Edit Task Wizard -->
+      <section class="card wizard-card" aria-label="Add or Edit Workload Task">
+        <div id="edit-banner" class="edit-banner hidden" role="status">
+          <div class="edit-banner-text" id="edit-banner-text"></div>
+        </div>
+
+        <div class="card-header-row">
+          <h2 class="card-title" id="wizard-title">Add Workload Task</h2>
+          <span class="step-hint">Step 1: Category &rarr; Step 2: Task Details &rarr; Step 3: Live Formula Preview</span>
+        </div>
+
+        <!-- Step 1: Main Category Selector -->
+        <div class="category-tabs" id="category-tabs" role="tablist">
+          <button type="button" class="cat-tab active" data-cat="A1">A1 Teaching &amp; Learning</button>
+          <button type="button" class="cat-tab" data-cat="A2">A2 Assessment</button>
+          <button type="button" class="cat-tab" data-cat="B">B Academic Supervision</button>
+          <button type="button" class="cat-tab" data-cat="C">C Academic Coordination &amp; Support</button>
+        </div>
+
+        <!-- Step 2: Dynamic Sub-Category Inputs -->
+        <div id="wizard-fields" class="wizard-fields"></div>
+
+        <!-- Step 3: Live Preview Banner -->
+        <div id="live-preview" class="preview-box"></div>
+
+        <!-- Wizard Submit Actions -->
+        <div class="wizard-actions">
+          <button id="btn-submit-entry" type="button" class="btn btn-primary">Add Entry</button>
+          <button id="btn-cancel-edit" type="button" class="btn btn-secondary hidden">Cancel Edit</button>
+        </div>
+      </section>
+
+      <!-- Entered Workload Tasks (Grouped) -->
+      <section class="card" aria-label="Entered Workload Tasks">
+        <div class="card-header-row">
+          <h2 class="card-title">Entered Workload Tasks</h2>
+          <span class="count-pill" id="entries-count-pill">0 entries</span>
+        </div>
+        <div id="entries-container"></div>
+      </section>
+
+      <!-- Annual Summary Table (Mirrors Excel Sheet01 Summary) -->
+      <section class="card" aria-label="Annual Summary Table">
+        <details id="summary-details" open>
+          <summary class="summary-toggle">Annual Summary Table (Mirrors Excel Sheet01 Summary)</summary>
+          <div class="table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Semester 1</th>
+                  <th class="num">Semester 2</th>
+                  <th class="num">Total</th>
+                  <th class="num">Required</th>
+                  <th class="num">Change</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (ExcelJS bundled locally, zero external network dependencies) -->
+  <script src="./vendor/exceljs.min.js"></script>
+  <script src="./rules.js"></script>
+  <script src="./excel_exporter.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
