@@ -773,6 +773,31 @@ body {
   z-index: 1000;
 }
 
+.site-footer {
+  margin-top: 3rem;
+  padding: 1.5rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.site-footer p {
+  margin: 0.2rem 0;
+}
+
+.site-footer .footer-primary {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.site-footer .footer-copy {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
 /* Responsive */
 @media (max-width: 1180px) {
   .metrics-grid {
