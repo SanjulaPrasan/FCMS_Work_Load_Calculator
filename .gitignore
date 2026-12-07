@@ -1,1 +1,1 @@
-/vendor
+# Self-hosted vendor bundles (e.g., vendor/exceljs.min.js) must stay tracked for static deployment.

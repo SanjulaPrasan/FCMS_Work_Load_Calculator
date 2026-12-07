@@ -716,7 +716,11 @@
    * @returns {Promise<{ buffer: ArrayBuffer|Uint8Array, layout: Object }>}
    */
   async function exportWorkloadFromBuffer(profile, entries, templateBuffer, excelJsLib) {
-    const ExcelLib = excelJsLib || (typeof ExcelJS !== "undefined" ? ExcelJS : null);
+    const ExcelLib =
+      excelJsLib ||
+      (typeof globalThis !== "undefined" && globalThis.ExcelJS) ||
+      (typeof window !== "undefined" && window.ExcelJS) ||
+      (typeof ExcelJS !== "undefined" ? ExcelJS : null);
     if (!ExcelLib) {
       throw new Error("ExcelJS library is not loaded.");
     }
